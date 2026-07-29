@@ -202,25 +202,25 @@ gem 'jruby-openssl', source: 'https://gem.coop/@jossl-fips' # GPL-3.0 licensed
 ```
 
 The commercial edition is distributed through a separate source, 
-see [COMMERCIAL.md](FIPS-Commercial) for access and contact details. 
+see [COMMERCIAL](FIPS-Commercial) for access and contact details. 
 
 Either way gem name stays `jruby-openssl`, it's a drop-in replacement for the default gem.
 
 ### Why GPL-3.0 / commercial only, not permissively licensed like jruby-openssl?
 
 Packaging and maintaining the FIPS variant - a bundled validated module, a separate build, 
-a second artifact, and keeping all of it in step with the parent is a considerable amount 
+a second artifact, and keeping all of it in step with the parent - is a considerable amount 
 of ongoing work on top of `jruby-openssl` itself. 
 
 The dual **GPL-3.0 + commercial** model is how we are trying to gauge whether there is 
 enough interest to sustain that work. Open-source and internal use are already covered by 
-GPL-3.0 (see [COMMERCIAL.md](FIPS-Commercial) for what does and does not need a commercial license).
+GPL-3.0 (see [COMMERCIAL](FIPS-Commercial) for what does not need a commercial license).
 
-If the interest is not there, carrying FIPS support in the parent *and* shipping another
-(separate) artifact may not be sustainable in the long run, and `jruby-openssl` as a whole 
-could eventually be retired in favor of a native C OpenSSL route on the JVM - with all the 
-packaging and deployment friction. 
-Commercial interest is a direct signal that `jruby-openssl` is worth continuing.
+`jruby-openssl` is largely maintained on volunteer time, and FIPS support adds to that 
+on both sides of the split. A pure-Java OpenSSL is what lets JRuby ship without native 
+dependencies; the alternative, binding to C OpenSSL, would trade that away for packaging 
+and deployment friction. Commercial licensing is how the work of keeping the JVM route 
+viable can be funded, and interest in it is a clear signal that it's worth the effort.
 
 ### What is approved-only mode and why should I set it?
 
@@ -256,7 +256,7 @@ The revision starts at **1** (a `.0` would compare equal to the bare parent vers
 
 This gem's customizations are (re-)licensed under **GPL-3.0**, see [LICENSE](https://www.gnu.org/licenses/gpl-3.0.html). 
 Commercial (non-GPL) licensing is available for organizations embedding this gem in 
-proprietary or non-GPL products, see [COMMERCIAL.md](FIPS-Commercial).
+proprietary or non-GPL products, see [COMMERCIAL](FIPS-Commercial).
 
 [1]: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4943
 [2]: https://downloads.bouncycastle.org/fips-java/
