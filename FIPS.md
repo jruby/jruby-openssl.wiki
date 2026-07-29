@@ -75,7 +75,7 @@ nothing is modified, repackaged or shaded - so the FIPS 140-3 HMAC-SHA2-256 inte
 self-test built into the module is kept valid.
 
 The BC-FIPS jars are Copyright (c) The Legion of the Bouncy Castle Inc. and are licensed 
-under the Bouncy Castle Licence - see [LICENSE.bouncycastle](LICENSE.bouncycastle).
+under the Bouncy Castle Licence - see [LICENSE.bouncycastle](https://www.bouncycastle.org/licence.html).
 
 Further reading:
 
@@ -166,7 +166,7 @@ BC around 1.58), differences:
   differ in both names and types.
 
 Standard (non-FIPS) `jruby-openssl` is built against regular BC, so it cannot simply load 
-the FIPS jars. This variant (and especially the parent) need to be aware of the sutle API 
+the FIPS jars. This variant (and especially the parent) need to be aware of the subtle API 
 differences and potential illegal cryptographic operations and be adapted.
 
 ### Which algorithms or key sizes are not available under FIPS?
@@ -202,7 +202,7 @@ gem 'jruby-openssl', source: 'https://gem.coop/@jossl-fips' # GPL-3.0 licensed
 ```
 
 The commercial edition is distributed through a separate source, 
-see [COMMERCIAL.md](COMMERCIAL.md) for access and contact details. 
+see [COMMERCIAL.md](FIPS-Commercial) for access and contact details. 
 
 Either way gem name stays `jruby-openssl`, it's a drop-in replacement for the default gem.
 
@@ -214,7 +214,7 @@ of ongoing work on top of `jruby-openssl` itself.
 
 The dual **GPL-3.0 + commercial** model is how we are trying to gauge whether there is 
 enough interest to sustain that work. Open-source and internal use are already covered by 
-GPL-3.0(see [COMMERCIAL.md](COMMERCIAL.md) for what does and does not need a commercial license).
+GPL-3.0 (see [COMMERCIAL.md](FIPS-Commercial) for what does and does not need a commercial license).
 
 If the interest is not there, carrying FIPS support in the parent *and* shipping another
 (separate) artifact may not be sustainable in the long run, and `jruby-openssl` as a whole 
@@ -230,7 +230,7 @@ approved algorithms and parameters, so you could unknowingly use non-compliant c
 to the FIPS-approved algorithm set and key sizes (the actual FIPS operational state).
 
 This gem **assumes** an approved-only default, see 
-[BC-FIPS approved-only mode](#bc-fips-approved-only-mode) for the flag.
+[Approved-only mode](#approved-only-mode) for the flag.
 
 ### Why the same gem name, and how does versioning work?
 
@@ -254,10 +254,13 @@ The revision starts at **1** (a `.0` would compare equal to the bare parent vers
 
 ## Licence
 
-This gem's customizations are (re-)licensed under **GPL-3.0**. 
+This gem's customizations are (re-)licensed under **GPL-3.0**, see [LICENSE](https://www.gnu.org/licenses/gpl-3.0.html). 
 Commercial (non-GPL) licensing is available for organizations embedding this gem in 
-proprietary or non-GPL products, see [COMMERCIAL.md](COMMERCIAL.md)).
+proprietary or non-GPL products, see [COMMERCIAL.md](FIPS-Commercial).
 
-[0]: https://github.com/jruby/jruby-openssl
 [1]: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4943
 [2]: https://downloads.bouncycastle.org/fips-java/
+
+---
+
+_Generated from the `jruby-openssl` FIPS variant docs - edits made here will be overwritten._
