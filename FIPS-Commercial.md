@@ -70,4 +70,4 @@ mode; overall FIPS compliance of your system remains your responsibility.
 [0]: https://headius.com/services/
 ---
 
-_Generated from the `jruby-openssl` FIPS variant docs - edits made here will be overwritten._
+_Generated content - edits made here will be overwritten._

@@ -263,4 +263,4 @@ proprietary or non-GPL products, see [COMMERCIAL.md](FIPS-Commercial).
 
 ---
 
-_Generated from the `jruby-openssl` FIPS variant docs - edits made here will be overwritten._
+_Generated content - edits made here will be overwritten._
