@@ -40,9 +40,7 @@ JRUBY_OPTS='-J-Dorg.bouncycastle.fips.approved_only=true' ruby -ropenssl -e 'p O
 ## Supported configuration
 
 All the upstream [jruby-openssl documentation](https://github.com/jruby/jruby-openssl#readme)
-applies here as well — the `OpenSSL` API and the supported configuration knobs are the same.
-This variant only swaps the regular Bouncy Castle backend for the FIPS-validated one, so the
-rest of this README covers just the FIPS-specific parts.
+applies here as well - the `OpenSSL` API and supported configuration knobs are the same.
 
 ### Specific Runtime / JVM properties
 
@@ -256,7 +254,7 @@ The revision starts at **1** (a `.0` would compare equal to the bare parent vers
 
 This gem's customizations are (re-)licensed under **GPL-3.0**, see [LICENSE](https://www.gnu.org/licenses/gpl-3.0.html). 
 Commercial (non-GPL) licensing is available for organizations embedding this gem in 
-proprietary or non-GPL products, see [COMMERCIAL](FIPS-Commercial).
+proprietary or non-GPL compatible products, see [COMMERCIAL](FIPS-Commercial).
 
 [1]: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4943
 [2]: https://downloads.bouncycastle.org/fips-java/

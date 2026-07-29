@@ -23,7 +23,7 @@ Typical use cases that require a commercial license:
 Use cases that do **not** require a commercial license:
 
 - internal use within your organization, with no distribution to third parties
-- redistribution as part of a GPL-3-compatible open-source product
+- redistribution as part of a GPL-3 compatible open-source product
 - evaluation, research, and development
 
 ## Contact
@@ -32,22 +32,22 @@ For commercial licensing inquiries, including pricing and support contact:
 
   **Karol Bucek** &lt;jossl+fips@kares.org&gt;
 
+If you're already subscribed to JRuby **support via [headius\enterprises][0]** or 
+are planning to do so (custom support requirements), [post your inquiry there][1].
+
 Please include:
 
 - brief description of the product or service that will embed the artifact
 - expected deployment footprint (number of installations / customers / hosts)
 - the licensing of your overall product
 
-If you're already subscribed to JRuby support via [headius\enterprises][0] or are 
-planning to do so, feel free to post your inquiry there.
-
 ## Distribution
 
 The commercial edition is published to a private gem registry and carries 
-LICENSE.commercial in place of the GPL license. 
+a commercial license in place of the GPL one. 
 Access to the commercial registry is granted as part of a commercial agreement.
 
-The commercial gem is the same `jruby-openssl` (FIPS variant) artifact as the  offer
+The commercial gem is the same `jruby-openssl` (FIPS variant) artifact as the
 public edition. It grants a non-exclusive, non-transferable, worldwide license 
 to embed and redistribute the FIPS variant of `jruby-openssl` within your own 
 proprietary or otherwise non-GPL products, lifting GPL-3.0 copyleft obligations 
@@ -59,7 +59,7 @@ mode; overall FIPS compliance of your system remains your responsibility.
 
 ## Notes
 
-- The bundled Bouncy Castle FIPS module remains under the Bouncy Castle Licence,
+- The bundled Bouncy Castle FIPS module remains under the Bouncy Castle license,
   (see [LICENSE.bouncycastle](https://www.bouncycastle.org/licence.html) and the FIPS module section 
   in [README.md](FIPS)), their licensing is independent of this offer
 
@@ -68,6 +68,7 @@ mode; overall FIPS compliance of your system remains your responsibility.
   Commercial terms, when granted, are set out in a separate agreement.
 
 [0]: https://headius.com/services/
+[1]: https://headius.com/contact/
 ---
 
 _Generated content - edits made here will be overwritten._
