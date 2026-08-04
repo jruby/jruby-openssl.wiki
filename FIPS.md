@@ -14,10 +14,9 @@ emulates the Ruby `OpenSSL` native library on top of BC-FIPS through JCE.
 ## Installation
 
 ```sh
-gem install jruby-openssl-*.gem
+bundle add jruby-openssl --source "https://gem.coop/@jossl-fips"
 ```
-
-or preferably add it to your *Gemfile* e.g.
+or
 ```ruby
 gem "jruby-openssl", source: "https://gem.coop/@jossl-fips"
 ```
@@ -245,8 +244,8 @@ is built from and appends a fourth segment as its own version (revision) number:
 
 | Normal (`jruby-openssl`) | FIPS (`jruby-openssl`)    |
 |--------------------------|---------------------------|
-| `0.19.0`                 | `0.19.0.1`, `0.19.0.2`, … |
-| `0.20.0`                 | `0.20.0.1`, …             |
+| `0.20.0`                 | `0.20.0.1`, `0.20.0.2`, … |
+| `0.20.1`                 | `0.20.1.1`, …             |
 
 The revision starts at **1** (a `.0` would compare equal to the bare parent version).
 
