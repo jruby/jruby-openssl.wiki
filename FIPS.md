@@ -47,6 +47,67 @@ applies here as well - the `OpenSSL` API and supported configuration knobs are t
 |----------|---------|--------|
 | `org.bouncycastle.fips.approved_only` | unset by default; **should be `true` in production FIPS use** | BC-FIPS approved-only mode |
 
+### Trusted certificates (DEFAULT_CERT_FILE)
+
+`OpenSSL::X509::Store#set_default_paths` (used by `SSLContext#set_params`) runs when 
+`openssl` gets loaded and reads JDK's `$JAVA_HOME/lib/security/cacerts` by default. 
+That file is a (Java) **keystore**, so needs a provider offering its actual `JKS` or `PKCS12` 
+type - both keystore types come from the JDK's own (built-in `SUN`) security provider.
+
+Reading the default JDK truststore involves no cryptographic operation: JOpenSSL opens
+it with a **null password**, and both JKS and PKCS12 skip their integrity check when
+there is no password. Only certificate decoding happens and leaving `SUN` provider registered 
+for this is therefore not an actual FIPS concern, but if you would rather not rely on it 
+(or have special requirements), use a PEM bundle or a custom BC store.
+
+The format of `cacerts` depends on the JDK - `JKS` up to 17, `PKCS12` since Java 18 and is
+detected from the file itself, neither `keystore.type` nor `keystore.type.compat` has to be set 
+for it to be read.
+
+| Trust source                                       | needs a JDK provider |
+|----------------------------------------------------|----------------------|
+| PEM bundle via `SSL_CERT_FILE` / `SSL_CERT_DIR`    |  no                  |
+| JDK `cacerts` (JKS or PKCS12)                      | `SUN`                |
+| PKCS12 / JKS truststore via `SSL_CERT_FILE`        | `SUN`                |
+| `BCFKS` truststore via `javax.net.ssl.trustStore*` | `BCFIPS`             |
+
+**Using a PEM bundle** - no keystore, no JDK provider, no extra properties:
+```sh
+export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt  # or SSL_CERT_DIR=/etc/ssl/certs
+```
+
+Only `.crt`, `.cer` and `.pem` file names take this path; anything else is read as a keystore. 
+`SSL_CERT_DIR` expects OpenSSL's hashed layout (`c_rehash`).
+
+**Minimal `java.security`** keeping the JDK's `cacerts` - `SUN` stays for the JKS and PKCS12 
+keystore types:
+```properties
+security.provider.1=org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider C:HYBRID;ENABLE{ALL};
+security.provider.2=org.bouncycastle.jsse.provider.BouncyCastleJsseProvider fips:BCFIPS
+security.provider.3=SUN
+```
+
+NOTE: on **JDK 8** providers have to be listed by class name (`security.provider.3=sun.security.provider.Sun`), 
+the short `SUN` form is JDK 9+, and a wrong entry silently leaves the provider out, surfacing as `JKS not found`.
+
+**Explicit BCFKS truststore**:
+```sh
+JRUBY_OPTS="-J-Djavax.net.ssl.trustStore=/path/to/truststore.bcfks \
+  -J-Djavax.net.ssl.trustStoreType=BCFKS \
+  -J-Djavax.net.ssl.trustStoreProvider=BCFIPS \
+  -J-Djavax.net.ssl.trustStorePassword=changeit" ruby -ropenssl
+```
+
+**PKCS12 truststore via `SSL_CERT_FILE`**: PKCS12 is a standard format (used by C OpenSSL) 
+rather than an approved algorithm, and this (auto-detected) path requires the certificates to be **unprotected**, 
+since JOpenSSL opens the file with a null password, build it the way the JDK builds its own `cacerts`:
+```sh
+keytool -importcert -noprompt -alias ca1 -file ca1.pem \
+        -keystore cert_truststore.p12 -storetype PKCS12 -storepass changeit \
+        -J-Dkeystore.pkcs12.certProtectionAlgorithm=NONE -J-Dkeystore.pkcs12.macAlgorithm=NONE
+export SSL_CERT_FILE=/path/to/cert_truststore.p12
+```
+
 ### Features unavailable under FIPS
 
 - **Legacy ciphers** e.g. `OpenSSL::Cipher.new('des-cbc')`, `'bf-cbc'` (Blowfish),
@@ -57,6 +118,12 @@ applies here as well - the `OpenSSL` API and supported configuration knobs are t
   keys) cannot be read or written
 - **Undersized keys / parameters** e.g. RSA below 2048-bit and HMAC keys shorter
   than 112 bits
+- **PKCS12 round-trips** - `OpenSSL::PKCS12.create` writes PBES2/PBKDF2/AES-256-CBC
+  key and certificate bags with a PBMAC1 (RFC 9579) MAC, matching C OpenSSL FIPS
+  behavior. Reading is done on the module and handles both PBMAC1 (which OpenSSL 
+  writes under FIPS) and the legacy PKCS12KDF MAC. PBMAC1 requires a PBKDF2 salt of 
+  at least 128 bits (`openssl pkcs12 -export -macsaltlen 16`), empty passwords are 
+  refused (due BC).
 
 ## Bundled Bouncy Castle FIPS module
 
@@ -203,6 +270,37 @@ see [COMMERCIAL](FIPS-Commercial) for access and contact details.
 
 Either way gem name stays `jruby-openssl`, it's a drop-in replacement for the default gem.
 
+### What keystore format should I use under FIPS?
+
+Use `BCFKS` for persisted private keys, secret keys and their certificates. It is the
+BC-FJA approved keystore format - protected using PBKDF2 with HMAC-SHA512 and AES-CCM.
+The [BC-FJA user guide][3] recommends BCFKS stores backed by the `BCFIPS` provider for
+private client and server credentials e.g. when setting up TLS.
+
+Trust stores are different e.g. TLS only reads certificate entries when building a trust chain.
+You can continue leveraging JDK's (certificate-only) `cacerts` store, loaded using the built-in
+security provider, or they can be an explicitly configured BCFKS truststore.
+
+### Should I change Java's default `keystore.type` to BCFKS?
+
+No, BC's [minimal BCJSSE FIPS configuration][4] registers `BCFIPS`, `BCJSSE` in
+`fips:BCFIPS` mode, and `SUN`, it **does not change `keystore.type`**.
+BCJSSE honors that security property as the default for otherwise unspecified stores,
+but it does not convert `$JAVA_HOME/lib/security/cacerts`.
+Setting `keystore.type` globally to `BCFKS` while `cacerts` remains JKS or PKCS12 makes
+the BCFKS parser read the wrong file format.
+
+Use the standard `javax.net.ssl.keyStore*` and `javax.net.ssl.trustStore*` system
+properties to select a non-default file, type, provider and password explicitly.
+These properties are documented by the [BCJSSE user guide][4].
+
+### Can BCFIPS read JKS truststores?
+
+BC-FJA (2.x) can optionally expose a `JKS` implementation by setting
+`org.bouncycastle.jca.enable_jks=true` but in approved operation it is restricted to
+reading certificate-only stores - must not be used for JKS files containing private
+or secret keys. Use explicit `BCFKS` for protected credentials instead.
+
 ### Why GPL-3.0 / commercial only, not permissively licensed like jruby-openssl?
 
 Packaging and maintaining the FIPS variant - a bundled validated module, a separate build, 
@@ -257,6 +355,8 @@ proprietary or non-GPL compatible products, see [COMMERCIAL](FIPS-Commercial).
 
 [1]: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4943
 [2]: https://downloads.bouncycastle.org/fips-java/
+[3]: https://downloads.bouncycastle.org/fips-java/docs/BC-FJA-UserGuide-2.1.2.pdf
+[4]: https://downloads.bouncycastle.org/fips-java/docs/BC-FJA-(D)TLSUserGuide-2.1.24.pdf
 
 ---
 
