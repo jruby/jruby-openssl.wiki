@@ -21,7 +21,7 @@ or
 gem "jruby-openssl", source: "https://gem.coop/@jossl-fips"
 ```
 
-(J)Ruby's standard `require 'openssl'` than resolves to gem's loader, which:
+(J)Ruby's standard `require 'openssl'` then resolves to gem's loader, which:
 
 1. refuses to load if a non-FIPS BouncyCastle provider is already registered
 2. loads `bc-fips`, `bcutil-fips`, `bcpkix-fips`, `bctls-fips` libraries
@@ -151,7 +151,7 @@ Further reading:
 
 ### BC (FIPS) logging
 
-Bouncy Castle FIPS log via **`java.util.logging`** (JUL) JDK's built-in logging.
+Bouncy Castle FIPS logs via **`java.util.logging`** (JUL) JDK's built-in logging.
 
 BC-JSSE (TLS implementation) is fairly chatty out of the box: it reports JDK-wide 
 disabled-algorithm policy at first load and emits an INFO line per TLS handshake. 
@@ -176,7 +176,7 @@ org.bouncycastle.jsse.provider.ProvTlsClient.level = FINE
 and is gated by setting `OpenSSL.debug = true` or `-Djruby.openssl.debug=true`. 
 This is convenient for quick debugging but isn't wired into any logging framework.
 
-Since the FIPS module already logs through JUL, we recommend to switch `jruby-openssl`
+Since the FIPS module already logs through JUL, we recommend switching `jruby-openssl`
 logging to the JUL backend too, so both go to the same place with one configuration:
 
 ```
@@ -270,6 +270,22 @@ see [COMMERCIAL](FIPS-Commercial) for access and contact details.
 
 Either way gem name stays `jruby-openssl`, it's a drop-in replacement for the default gem.
 
+### Where can I find the source for the FIPS variant?
+
+The FIPS variant repository is currently private due to its overlay architecture and dual 
+licensing setup.
+
+To satisfy the GPL-3.0 licence and ensure full auditability, the **complete source code is 
+bundled directly within the published open-source gem** as `source.zip`. This archive contains 
+all FIPS-specific additions and overlays.
+
+You can extract the full source tree from an installed or downloaded gem:
+
+```sh
+gem unpack jruby-openssl
+unzip jruby-openssl-*/source.zip
+```
+
 ### What keystore format should I use under FIPS?
 
 Use `BCFKS` for persisted private keys, secret keys and their certificates. It is the
@@ -342,8 +358,8 @@ is built from and appends a fourth segment as its own version (revision) number:
 
 | Normal (`jruby-openssl`) | FIPS (`jruby-openssl`)    |
 |--------------------------|---------------------------|
-| `0.20.0`                 | `0.20.0.1`, `0.20.0.2`, … |
-| `0.20.1`                 | `0.20.1.1`, …             |
+| `0.19.5`                 | `0.19.5.1`, `0.19.5.2`, … |
+| `0.20.0`                 | `0.20.0.1`, …             |
 
 The revision starts at **1** (a `.0` would compare equal to the bare parent version).
 
